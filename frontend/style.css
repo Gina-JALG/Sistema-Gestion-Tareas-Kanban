@@ -223,7 +223,7 @@ h1 {
 }
 .btn-delete:hover { background-color: #ef4444; color: white; }
 
-/* --- VENTANA MODAL ESTILO GOOGLE CLASSROOM --- */
+/* --- VENTANA MODAL ESTILO CLASSROOM --- */
 .modal-overlay {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -270,10 +270,7 @@ h1 {
 
 .divider { border: 0; border-top: 1px solid #334155; margin: 18px 0; }
 
-.instructions-section h3 { font-size: 15px; color: #38bdf8; margin-bottom: 10px; }
 .instructions-section p { font-size: 14px; color: #cbd5e1; line-height: 1.6; white-space: pre-wrap; }
-
-.comments-section h4 { font-size: 14px; color: #cbd5e1; margin-bottom: 10px; }
 
 /* Tarjeta derecha "Tu Trabajo" */
 .work-card {
@@ -351,6 +348,19 @@ h1 {
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
 }
+.btn-delete-file {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+.btn-delete-file:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
 .ql-container.ql-snow {
     border-color: #475569 !important;
     border-bottom-left-radius: 8px;
@@ -362,3 +372,48 @@ h1 {
 .ql-snow .ql-stroke { stroke: #cbd5e1; }
 .ql-snow .ql-fill { fill: #cbd5e1; }
 .ql-snow .ql-picker { color: #cbd5e1; }
+
+/* 🟢 Estilos para la sección de comentarios bajo la descripción */
+.task-comments-section {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid #334155;
+}
+
+.task-comments-section h4 {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.comments-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 6px;
+}
+
+.comment-bubble {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.comment-content {
+    font-size: 13px;
+    color: #f1f5f9;
+    word-break: break-word;
+}
+
+.comment-time {
+    font-size: 10px;
+    color: #64748b;
+    margin-left: 10px;
+    white-space: nowrap;
+}

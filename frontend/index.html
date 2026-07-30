@@ -9,8 +9,60 @@
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body>
+
+    <!-- 🔒 OVERLAY DE AUTENTICACIÓN (LOGIN / REGISTRO / VERIFICACIÓN) -->
+    <div id="auth-modal" class="modal-overlay" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-container" style="max-width: 420px; width: 90%; padding: 35px; background: #1e293b; border-radius: 12px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center;">
+
+            <!-- 1. VISTA DE LOGIN -->
+            <div id="view-login">
+                <h2 style="color: #38bdf8; margin-bottom: 20px;">Iniciar Sesión</h2>
+                <form id="form-login" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:15px;">
+                    <input type="email" id="login-email" placeholder="Correo Gmail (@gmail.com)" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px;">
+                    <input type="password" id="login-password" placeholder="Contraseña" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px;">
+                    <button type="submit" style="background:#0284c7; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">Ingresar</button>
+                </form>
+                <p style="font-size: 13px; color: #94a3b8; margin-top: 20px;">
+                    ¿No tienes cuenta? <a href="#" onclick="switchAuthView('register')" style="color: #38bdf8; text-decoration: underline;">Crear una cuenta</a>
+                </p>
+            </div>
+
+            <!-- 2. VISTA DE REGISTRO -->
+            <div id="view-register" style="display: none;">
+                <h2 style="color: #38bdf8; margin-bottom: 20px;">Crear Cuenta</h2>
+                <form id="form-register" onsubmit="handleRegister(event)" style="display:flex; flex-direction:column; gap:15px;">
+                    <input type="text" id="reg-name" placeholder="Nombre completo" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px;">
+                    <input type="email" id="reg-email" placeholder="Correo Gmail (@gmail.com)" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px;">
+                    <input type="password" id="reg-password" placeholder="Contraseña" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px;">
+                    <button type="submit" id="btn-register" style="background:#10b981; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">Enviar código a mi Gmail</button>
+                </form>
+                <p style="font-size: 13px; color: #94a3b8; margin-top: 20px;">
+                    ¿Ya tienes una cuenta? <a href="#" onclick="switchAuthView('login')" style="color: #38bdf8; text-decoration: underline;">Iniciar sesión</a>
+                </p>
+            </div>
+
+            <!-- 3. VISTA DE VERIFICACIÓN DE CÓDIGO -->
+            <div id="view-verify" style="display: none;">
+                <h2 style="color: #38bdf8; margin-bottom: 10px;">Verifica tu Gmail</h2>
+                <p style="font-size:13px; color:#94a3b8; margin-bottom:20px;">Hemos enviado un código de 6 dígitos a tu correo.</p>
+                <form id="form-verify" onsubmit="handleVerify(event)" style="display:flex; flex-direction:column; gap:15px;">
+                    <input type="text" id="verify-code" placeholder="Código de 6 dígitos" maxlength="6" required style="padding:12px; background:#0f172a; border:1px solid #334155; color:white; border-radius:8px; text-align:center; font-size:20px; letter-spacing:5px;">
+                    <button type="submit" style="background:#0284c7; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">Validar Código</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL KANBAN -->
     <div class="container">
-        <h1>Tablero Kanban de Tareas</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>Tablero Kanban de Tareas</h1>
+            <div id="user-info-bar" style="display: none; align-items: center; gap: 15px;">
+                <span id="user-display-name" style="color: #38bdf8; font-weight: bold;"></span>
+                <button onclick="logout()" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;">Cerrar Sesión</button>
+            </div>
+        </div>
 
         <!-- Panel de Estadísticas -->
         <div class="stats-panel">
@@ -30,7 +82,7 @@
         <!-- Formulario Principal -->
         <form id="task-form">
             <input type="text" id="title" placeholder="Título de la tarea" required>
-            <textarea id="description" placeholder="Descripción de la tarea / Instrucciones..."></textarea>
+            <textarea id="description" placeholder="Descripción de la tarea / Detalles..."></textarea>
             
             <div class="form-row">
                 <div class="form-group">
@@ -45,11 +97,6 @@
                         <option value="high">Alta 🔴</option>
                     </select>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="initial_file" style="color:#cbd5e1; font-size:13px; font-weight:700;">📎 Archivo adjunto (Opcional):</label>
-                <input type="file" id="initial_file" style="background: #0f172a; color: white; border: 1px solid #334155; padding: 10px; border-radius: 6px;">
             </div>
 
             <button type="submit">Agregar Tarea</button>
@@ -79,7 +126,7 @@
 
             <div class="modal-body-classroom">
                 
-                <!-- COLUMNA IZQUIERDA: Indicaciones / Datos de la Tarea -->
+                <!-- COLUMNA IZQUIERDA: Detalles de la Tarea y Lista de Comentarios -->
                 <div class="modal-col-main">
                     <h2 id="modal-title">Título de la Tarea</h2>
                     <div class="classroom-meta">
@@ -91,22 +138,17 @@
                     <hr class="divider">
                     
                     <div class="instructions-section">
-                        <h3>📋 Instrucciones del profesor:</h3>
-                        <p id="modal-desc">Cargando instrucciones...</p>
+                        <p id="modal-desc" style="font-size: 14px; color: #cbd5e1; line-height: 1.6; white-space: pre-wrap; margin: 0;"></p>
                     </div>
 
-                    <hr class="divider">
-
-                    <div class="comments-section">
-                        <h4>💬 Comentarios de la clase</h4>
-                        <div class="comment-input-row">
-                            <input type="text" placeholder="Agregar un comentario de la clase..." />
-                            <button type="button">Enviar</button>
-                        </div>
+                    <!-- 💬 COMENTARIOS MOSTRADOS DEBAJO DE LA DESCRIPCIÓN -->
+                    <div class="task-comments-section">
+                        <h4>💬 Comentarios de la tarea</h4>
+                        <div id="modal-comments-list" class="comments-list"></div>
                     </div>
                 </div>
 
-                <!-- COLUMNA DERECHA: "Tu trabajo" (Agregar o Crear) -->
+                <!-- COLUMNA DERECHA: "Tu trabajo" y Formulario de Comentarios Privados -->
                 <div class="modal-col-sidebar">
                     <div class="work-card">
                         <div class="work-header">
@@ -134,12 +176,14 @@
                                 <button type="button" class="dropdown-item" onclick="enableLiveDocument()">
                                     📝 Crear Documento Nuevo
                                 </button>
-                                <label class="dropdown-item">
+                                <button type="button" class="dropdown-item" onclick="triggerFileInput()">
                                     📎 Subir Archivo
-                                    <input type="file" id="modal-new-file" onchange="uploadFileDirectly()" style="display: none;">
-                                </label>
+                                </button>
                             </div>
                         </div>
+
+                        <!-- Input oculto para cargar archivos desde modal -->
+                        <input type="file" id="modal-new-file" onchange="uploadFileDirectly()" style="display: none;">
 
                         <!-- Botón de entrega -->
                         <button type="button" id="btn-modal-complete" class="btn-primary-deliver" onclick="toggleModalTaskCompletion()">
@@ -147,13 +191,13 @@
                         </button>
                     </div>
 
-                    <!-- Comentarios Privados -->
+                    <!-- Comentarios Privados (Formulario de entrada) -->
                     <div class="work-card private-comments-card">
-                        <h4>👤 Comentarios privados</h4>
-                        <div class="comment-input-row">
-                            <input type="text" placeholder="Añadir comentario al profesor..." />
-                            <button type="button">➤</button>
-                        </div>
+                        <h4>👤 Añadir comentario privado</h4>
+                        <form id="comment-form" onsubmit="sendComment(event)" class="comment-input-row">
+                            <input type="text" id="comment-input" placeholder="Añadir comentario..." required autocomplete="off" />
+                            <button type="submit">➤</button>
+                        </form>
                     </div>
                 </div>
 

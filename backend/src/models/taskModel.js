@@ -6,7 +6,6 @@ const Task = {
         return rows;
     },
 
-    // Actualizado para recibir todos los campos del formulario y el archivo
     create: async (taskData) => {
         const { title, description, due_date, priority, status, attachment } = taskData;
         const [result] = await db.execute(
@@ -24,7 +23,6 @@ const Task = {
         return result.affectedRows;
     },
 
-    // Nueva función para guardar el contenido del mini documento de trabajo
     updateContent: async (id, content) => {
         const [result] = await db.execute(
             'UPDATE tasks SET content = ? WHERE id = ?',
@@ -33,9 +31,34 @@ const Task = {
         return result.affectedRows;
     },
 
+    updateAttachment: async (id, attachment) => {
+        const [result] = await db.execute(
+            'UPDATE tasks SET attachment = ? WHERE id = ?',
+            [attachment, id]
+        );
+        return result.affectedRows;
+    },
+
     delete: async (id) => {
         const [result] = await db.execute('DELETE FROM tasks WHERE id = ?', [id]);
         return result.affectedRows;
+    },
+
+    // 🟢 NUEVOS MÉTODOS PARA COMENTARIOS
+    getComments: async (taskId) => {
+        const [rows] = await db.query(
+            'SELECT * FROM task_comments WHERE task_id = ? ORDER BY created_at ASC',
+            [taskId]
+        );
+        return rows;
+    },
+
+    addComment: async (taskId, comment) => {
+        const [result] = await db.execute(
+            'INSERT INTO task_comments (task_id, comment) VALUES (?, ?)',
+            [taskId, comment]
+        );
+        return result.insertId;
     }
 };
 
